@@ -33,7 +33,6 @@ stonecutter {
             "1.21.4-fabric",
             "1.21.4-neoforge",
             "1.21.5-fabric",
-            "1.21.5-neoforge",
             "26.4-fabric",
             "26.4-neoforge"
         )
