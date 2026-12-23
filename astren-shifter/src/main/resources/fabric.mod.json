@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "astren_shifter",
+  "version": "${version}",
+  "name": "AstrenShifter",
+  "description": "Clean-room MIT Carbon Studio Shift GUI & Draggable HUD mod for Astren Client.",
+  "authors": ["Astren Client Contributors"],
+  "contact": {
+    "homepage": "https://github.com/rezx9dev/astren-client",
+    "sources": "https://github.com/rezx9dev/astren-client"
+  },
+  "license": "MIT",
+  "icon": "assets/astren_shifter/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.astrenclient.shifter.platform.FabricEntrypoint"
+    ]
+  },
+  "mixins": [
+    "astren_shifter.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=1.20.0"
+  }
+}

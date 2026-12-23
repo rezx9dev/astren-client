@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1200" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0C14"/>
+      <stop offset="45%" stop-color="#141129"/>
+      <stop offset="100%" stop-color="#090A10"/>
+    </linearGradient>
+    <radialGradient id="aura-center" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#9161FF" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#7045DB" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#08090D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura-right" cx="84%" cy="22%" r="36%">
+      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#08090D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="astren-pillar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#221C3A"/>
+      <stop offset="100%" stop-color="#0B0D14"/>
+    </linearGradient>
+    <linearGradient id="crystal-glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C4B5FD"/>
+      <stop offset="50%" stop-color="#9161FF"/>
+      <stop offset="100%" stop-color="#5B33C9"/>
+    </linearGradient>
+    <linearGradient id="horizon-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D0F16" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0D0F16" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Twilight Sky -->
+  <rect width="1200" height="420" fill="url(#sky)"/>
+  <rect width="1200" height="420" fill="url(#aura-center)"/>
+  <rect width="1200" height="420" fill="url(#aura-right)"/>
+
+  <!-- Subtle Pixel Stars -->
+  <g fill="#F5F3FA" opacity="0.55">
+    <rect x="88" y="46" width="3" height="3"/>
+    <rect x="196" y="78" width="2" height="2"/>
+    <rect x="312" y="38" width="3" height="3"/>
+    <rect x="448" y="64" width="2" height="2"/>
+    <rect x="742" y="42" width="3" height="3"/>
+    <rect x="868" y="72" width="2" height="2"/>
+    <rect x="1034" y="54" width="3" height="3"/>
+    <rect x="1126" y="96" width="2" height="2"/>
+    <rect x="612" y="28" width="2" height="2"/>
+    <rect x="260" y="128" width="2" height="2"/>
+    <rect x="944" y="124" width="2" height="2"/>
+  </g>
+
+  <!-- Distant Voxel Moon -->
+  <g opacity="0.88">
+    <rect x="976" y="52" width="64" height="64" rx="4" fill="#1B1730" stroke="#9161FF" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="984" y="60" width="48" height="48" fill="#2A214A"/>
+    <rect x="990" y="66" width="16" height="16" fill="#C4B5FD" opacity="0.45"/>
+    <rect x="1014" y="88" width="12" height="12" fill="#9161FF" opacity="0.35"/>
+  </g>
+
+  <!-- Distant Stepped Voxel Mountains -->
+  <path d="M0,330 L0,250 L60,250 L60,220 L130,220 L130,190 L210,190 L210,230 L290,230 L290,260 L410,260 L410,290 L790,290 L790,245 L870,245 L870,205 L950,205 L950,175 L1040,175 L1040,225 L1120,225 L1120,255 L1200,255 L1200,330 Z" fill="#111322" opacity="0.85"/>
+
+  <!-- Left Astren Citadel Monoliths (Voxel Style) -->
+  <g>
+    <rect x="44" y="138" width="48" height="210" fill="url(#astren-pillar)" stroke="#2A2346" stroke-width="1"/>
+    <rect x="56" y="154" width="6" height="44" fill="#9161FF" opacity="0.65"/>
+    <rect x="70" y="176" width="6" height="28" fill="#C4B5FD" opacity="0.38"/>
+    <rect x="112" y="192" width="64" height="170" fill="url(#astren-pillar)" stroke="#262040" stroke-width="1"/>
+    <rect x="128" y="210" width="8" height="8" fill="#9161FF"/>
+    <rect x="148" y="210" width="8" height="8" fill="#9161FF" opacity="0.7"/>
+    <rect x="128" y="232" width="8" height="8" fill="#C4B5FD" opacity="0.5"/>
+    <!-- Floating Voxel Island Left -->
+    <g transform="translate(200, 118)">
+      <polygon points="32,0 64,16 32,32 0,16" fill="#2A214A" stroke="#9161FF" stroke-opacity="0.5" stroke-width="1"/>
+      <polygon points="0,16 32,32 32,54 0,38" fill="#171429"/>
+      <polygon points="64,16 32,32 32,54 64,38" fill="#100E1D"/>
+      <polygon points="32,-18 40,2 32,12 24,2" fill="url(#crystal-glow)"/>
+    </g>
+  </g>
+
+  <!-- Right Astren Citadel & Floating Crystal -->
+  <g>
+    <rect x="1084" y="144" width="56" height="215" fill="url(#astren-pillar)" stroke="#2A2346" stroke-width="1"/>
+    <rect x="1104" y="164" width="6" height="52" fill="#9161FF" opacity="0.6"/>
+    <rect x="1008" y="204" width="62" height="165" fill="url(#astren-pillar)" stroke="#262040" stroke-width="1"/>
+    <rect x="1024" y="220" width="8" height="8" fill="#9161FF"/>
+    <rect x="1044" y="220" width="8" height="8" fill="#C4B5FD" opacity="0.6"/>
+    <!-- Floating Voxel Island Right -->
+    <g transform="translate(894, 134)">
+      <polygon points="36,0 72,18 36,36 0,18" fill="#2A214A" stroke="#9161FF" stroke-opacity="0.55" stroke-width="1"/>
+      <polygon points="0,18 36,36 36,60 0,42" fill="#171429"/>
+      <polygon points="72,18 36,36 36,60 72,42" fill="#100E1D"/>
+      <polygon points="36,-22 46,2 36,14 26,2" fill="url(#crystal-glow)"/>
+    </g>
+  </g>
+
+  <!-- Subtle Floating Amethyst Shards -->
+  <g fill="#9161FF" opacity="0.55">
+    <rect x="332" y="186" width="5" height="5" transform="rotate(45 332 186)"/>
+    <rect x="404" y="114" width="4" height="4" transform="rotate(45 404 114)"/>
+    <rect x="812" y="108" width="5" height="5" transform="rotate(45 812 108)"/>
+    <rect x="846" y="206" width="4" height="4" transform="rotate(45 846 206)"/>
+  </g>
+
+  <!-- Foreground Perspective Grid & Smooth Scrim -->
+  <g stroke="#9161FF" stroke-opacity="0.08" stroke-width="1">
+    <line x1="0" y1="330" x2="1200" y2="330"/>
+    <line x1="0" y1="358" x2="1200" y2="358"/>
+    <line x1="0" y1="392" x2="1200" y2="392"/>
+  </g>
+  <rect x="0" y="230" width="1200" height="190" fill="url(#horizon-fade)"/>
+</svg>

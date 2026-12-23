@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL="https://github.com/rezx9dev/astren-client/issues"
+
+[[mods]]
+modId="astren_shifter"
+version="${version}"
+displayName="AstrenShifter"
+logoFile="assets/astren_shifter/icon.png"
+authors="Astren Client Contributors"
+description='''
+Clean-room MIT Carbon Studio Shift GUI & Draggable HUD mod for Astren Client.
+'''
+
+[[dependencies.astren_shifter]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="CLIENT"

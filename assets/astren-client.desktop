@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Astren Client
+GenericName=Minecraft Java Client
+Comment=High-Performance Minecraft Java Client with Adaptive PC Boost Engine
+Exec=AstrenClient
+Icon=astren-client
+Categories=Game;ActionGame;
+Terminal=false
+StartupWMClass=Astren Client
+Keywords=Minecraft;Java;Launcher;Astren;Modrinth;CurseForge;FPS;
