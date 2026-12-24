@@ -80,7 +80,10 @@ tasks.processResources {
 }
 
 tasks.jar {
-    from(project(":core").sourceSets.main.get().output)
+    dependsOn(":core:jar")
+    from({
+        zipTree(project(":core").tasks.named<org.gradle.api.tasks.bundling.Jar>("jar").get().archiveFile.get().asFile)
+    })
     from(rootProject.file("LICENSE")) {
         rename { "${it}_astren_shifter" }
     }

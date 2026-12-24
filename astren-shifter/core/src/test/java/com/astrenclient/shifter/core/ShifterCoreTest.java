@@ -30,11 +30,7 @@ class ShifterCoreTest {
 
         assertEquals(3, tracker.getLeftCps(t0 + 900_000_000L));
         assertEquals(1, tracker.getRightCps(t0 + 900_000_000L));
-<<<<<<< HEAD
         // After 1.3s from t0, clicks at 0.0s and 0.2s have both expired (leaving only 0.5s)
-=======
-        // After 1.3s from t0, first click expires
->>>>>>> b068643a6c498d19c2ff8aa1137731b34f500871
         assertEquals(1, tracker.getLeftCps(t0 + 1_300_000_000L));
     }
 

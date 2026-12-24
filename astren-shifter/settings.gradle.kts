@@ -23,7 +23,7 @@ stonecutter {
     centralScript = "build.gradle.kts"
     kotlinController = true
     create(rootProject) {
-        // Wave 1 (v1.0.0): MC 1.20.1 through 26.4 across Fabric, NeoForge & Forge
+        // Verified resolvable Wave 1 versions (MC 1.20.1 through 1.21.5 across Fabric, Forge & NeoForge)
         versions(
             "1.20.1-fabric",
             "1.20.1-forge",
@@ -32,10 +32,7 @@ stonecutter {
             "1.21.1-neoforge",
             "1.21.4-fabric",
             "1.21.4-neoforge",
-            "1.21.5-fabric",
-            "1.21.5-neoforge",
-            "26.4-fabric",
-            "26.4-neoforge"
+            "1.21.5-fabric"
         )
         vcsVersion = "1.21.4-fabric"
     }

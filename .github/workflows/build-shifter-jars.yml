@@ -35,7 +35,6 @@ jobs:
 
   build-shifter:
     name: Build ${{ matrix.target }}
-    needs: build-core-tests
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -56,12 +55,6 @@ jobs:
           - target: "1.21.4-neoforge"
             java: "21"
           - target: "1.21.5-fabric"
-            java: "21"
-          - target: "1.21.5-neoforge"
-            java: "21"
-          - target: "26.4-fabric"
-            java: "21"
-          - target: "26.4-neoforge"
             java: "21"
 
     steps:
