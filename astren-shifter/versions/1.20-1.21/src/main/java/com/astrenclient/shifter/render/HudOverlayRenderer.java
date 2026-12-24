@@ -866,6 +866,26 @@ public final class HudOverlayRenderer {
      * anyway, so rebuilding (and running String.format per effect) on every frame
      * was pure waste.
      */
+
+    private static String effectDisplayName(MobEffectInstance inst) {
+        if (inst == null) return "";
+        try {
+            Object eff = inst.getClass().getMethod("getEffect").invoke(inst);
+            if (eff == null) return "";
+            try {
+                // 1.20.5 / 1.21+: Holder<MobEffect>.value()
+                Object unwrapped = eff.getClass().getMethod("value").invoke(eff);
+                if (unwrapped != null) eff = unwrapped;
+            } catch (NoSuchMethodException ignored) {
+                // 1.20.1 - 1.20.4: MobEffect directly
+            }
+            Object comp = eff.getClass().getMethod("getDisplayName").invoke(eff);
+            return comp != null ? comp.getClass().getMethod("getString").invoke(comp).toString() : "";
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
     private static String[] potionLabels(Collection<MobEffectInstance> effects, boolean showTimers, boolean showAmp) {
         int count = effects.size();
         long bucket = System.currentTimeMillis() / 250L;
@@ -877,7 +897,7 @@ public final class HudOverlayRenderer {
         int i = 0;
         for (MobEffectInstance inst : effects) {
             if (i >= out.length) break;
-            String name = inst.getEffect().value().getDisplayName().getString();
+            String name = effectDisplayName(inst);
             if (showAmp && inst.getAmplifier() > 0) {
                 name = name + " " + toRoman(inst.getAmplifier() + 1);
             }
