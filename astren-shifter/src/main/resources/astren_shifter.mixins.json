@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.astrenclient.shifter.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "MouseClickMixin",
+    "GameRendererFovMixin",
+    "GuiCrosshairMixin",
+    "CombatAttackMixin",
+    "ClientLevelTimeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
