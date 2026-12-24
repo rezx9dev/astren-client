@@ -88,3 +88,8 @@ tasks.jar {
         rename { "${it}_astren_shifter" }
     }
 }
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.release.set(if (mcVersion.startsWith("1.20")) 17 else 21)
+}

@@ -31,7 +31,7 @@ jobs:
 
       - name: Run AstrenShifter core tests
         working-directory: astren-shifter
-        run: gradle :core:test --no-daemon
+        run: gradle -p core test --no-daemon
 
   build-shifter:
     name: Build ${{ matrix.target }}
@@ -41,11 +41,11 @@ jobs:
       matrix:
         include:
           - target: "1.20.1-fabric"
-            java: "17"
+            java: "21"
           - target: "1.20.1-forge"
-            java: "17"
+            java: "21"
           - target: "1.20.4-fabric"
-            java: "17"
+            java: "21"
           - target: "1.21.1-fabric"
             java: "21"
           - target: "1.21.1-neoforge"
