@@ -18,7 +18,7 @@ g.glCreateShader.argtypes=[C.c_uint];g.glCreateShader.restype=C.c_uint
 g.glShaderSource.argtypes=[C.c_uint,I,C.POINTER(C.c_char_p),C.POINTER(I)]
 g.glCompileShader.argtypes=[C.c_uint];g.glGetShaderiv.argtypes=[C.c_uint,C.c_uint,C.POINTER(I)]
 g.glGetShaderInfoLog.argtypes=[C.c_uint,I,C.POINTER(I),C.c_char_p]
-source = (Path(__file__).resolve().parents[1] / 'native_gui/src/com/astrenclient/nativegui/NativeGui.java').read_text()
+source = (Path(__file__).resolve().parents[1] / 'native_gui/src/com/astrenclient/nativegui/NativeGui.java').read_text(encoding="utf-8")
 matches = dict(re.findall(r'String (vs|fs)="((?:\\.|[^"\\])*)"', source))
 assert set(matches) == {'vs', 'fs'}, 'Could not locate shader sources'
 sources = [bytes(matches[name], 'utf-8').decode('unicode_escape') for name in ('vs', 'fs')]

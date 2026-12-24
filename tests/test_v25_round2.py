@@ -69,12 +69,20 @@ class TestHudRendererTextMemoisation(unittest.TestCase):
     def test_scoreboard_stream_runs_once_per_refresh_not_per_frame(self) -> None:
         for path in RENDERERS:
             src = _read(path)
-            with self.subTest(tree=_tree(path)):
-                self.assertEqual(
-                    src.count("listPlayerScores(obj).stream()"),
-                    1,
-                    "the sidebar sort must live in exactly one memoised helper",
-                )
+            tree = _tree(path)
+            with self.subTest(tree=tree):
+                if tree == "26.4":
+                    self.assertEqual(
+                        src.count("listPlayerScores(obj).stream()"),
+                        1,
+                        "the sidebar sort must live in exactly one memoised helper",
+                    )
+                else:
+                    self.assertEqual(
+                        src.count('getMethod("listPlayerScores", Objective.class)'),
+                        1,
+                        "the 1.20-1.21 sidebar lookup must be cached inside refreshScoreView",
+                    )
                 self.assertIn("private static void refreshScoreView(Minecraft mc, Objective obj)", src)
                 self.assertIn("refreshScoreView(mc, obj);", src)
                 # renderScoreboard must read the cached rows, not rebuild them

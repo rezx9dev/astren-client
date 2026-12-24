@@ -4381,8 +4381,8 @@ function handleUltraPerfDone(payload) {
       : `ULTRA-PERF activated (${report.tier || "optimal"} · ${report.scores?.composite || 0}/100)!`,
     "success",
   );
-  if (typeof loadConfig === "function") {
-    loadConfig().catch(() => {});
+  if (typeof reloadBootstrapConfig === "function") {
+    reloadBootstrapConfig().catch(() => {});
   }
 }
 

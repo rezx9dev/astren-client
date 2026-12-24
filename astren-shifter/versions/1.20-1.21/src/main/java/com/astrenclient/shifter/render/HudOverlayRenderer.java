@@ -637,57 +637,97 @@ public final class HudOverlayRenderer {
         return null;
     }
 
+    private record ScoreRow(String label, int value) {}
+
+    private static java.lang.reflect.Method cachedListScoresM;
+    private static java.lang.reflect.Method cachedGetScoresM;
+    private static boolean scoreMethodsResolved = false;
+
     private static void refreshScoreView(Minecraft mc, Objective obj) {
+        if (mc == null || mc.level == null || obj == null) return;
         int objId = System.identityHashCode(obj);
         long bucket = System.currentTimeMillis() / 200L;
         if (memoScoreLabels != null && objId == memoScoreObjId && bucket == memoScoreBucket) return;
         Scoreboard sb = mc.level.getScoreboard();
-        java.util.ArrayList<String[]> rows = new java.util.ArrayList<>();
+        if (!scoreMethodsResolved) {
+            try {
+                cachedListScoresM = sb.getClass().getMethod("listPlayerScores", Objective.class);
+            } catch (Throwable ignored) {
+                cachedListScoresM = null;
+            }
+            try {
+                cachedGetScoresM = sb.getClass().getMethod("getPlayerScores", Objective.class);
+            } catch (Throwable ignored) {
+                cachedGetScoresM = null;
+            }
+            scoreMethodsResolved = true;
+        }
+        java.util.ArrayList<ScoreRow> rows = new java.util.ArrayList<>();
         // Try 1.20.4+ API: sb.listPlayerScores(obj) -> Collection<PlayerScoreEntry>
         boolean loaded = false;
-        try {
-            java.lang.reflect.Method listM = sb.getClass().getMethod("listPlayerScores", Objective.class);
-            Object res = listM.invoke(sb, obj);
-            if (res instanceof Collection<?> col) {
-                for (Object entry : col) {
-                    if (entry == null) continue;
-                    boolean hidden = false;
-                    try {
-                        hidden = Boolean.TRUE.equals(entry.getClass().getMethod("isHidden").invoke(entry));
-                    } catch (Throwable ignored) {}
-                    if (hidden) continue;
-                    Object ownerComp = entry.getClass().getMethod("ownerName").invoke(entry);
-                    String label = ownerComp != null ? ownerComp.getClass().getMethod("getString").invoke(ownerComp).toString() : "";
-                    int val = ((Number) entry.getClass().getMethod("value").invoke(entry)).intValue();
-                    rows.add(new String[] { label, String.valueOf(val) });
+        if (cachedListScoresM != null) {
+            try {
+                Object res = cachedListScoresM.invoke(sb, obj);
+                if (res instanceof Collection<?> col) {
+                    java.lang.reflect.Method isHiddenM = null;
+                    java.lang.reflect.Method ownerNameM = null;
+                    java.lang.reflect.Method valueM = null;
+                    java.lang.reflect.Method getStringM = null;
+                    for (Object entry : col) {
+                        if (entry == null) continue;
+                        if (ownerNameM == null) {
+                            Class<?> ec = entry.getClass();
+                            try { isHiddenM = ec.getMethod("isHidden"); } catch (Throwable ignored) {}
+                            ownerNameM = ec.getMethod("ownerName");
+                            valueM = ec.getMethod("value");
+                        }
+                        if (isHiddenM != null && Boolean.TRUE.equals(isHiddenM.invoke(entry))) continue;
+                        Object ownerComp = ownerNameM.invoke(entry);
+                        if (ownerComp != null && getStringM == null) {
+                            getStringM = ownerComp.getClass().getMethod("getString");
+                        }
+                        String label = ownerComp != null ? String.valueOf(getStringM.invoke(ownerComp)) : "";
+                        int val = ((Number) valueM.invoke(entry)).intValue();
+                        rows.add(new ScoreRow(label, val));
+                    }
+                    loaded = true;
                 }
-                loaded = true;
+            } catch (Throwable ignored) {
+                rows.clear();
             }
-        } catch (Throwable ignored) {
         }
         // Fallback 1.20.1 API: sb.getPlayerScores(obj) -> Collection<Score>
-        if (!loaded) {
+        if (!loaded && cachedGetScoresM != null) {
+            rows.clear();
             try {
-                java.lang.reflect.Method getM = sb.getClass().getMethod("getPlayerScores", Objective.class);
-                Object res = getM.invoke(sb, obj);
+                Object res = cachedGetScoresM.invoke(sb, obj);
                 if (res instanceof Collection<?> col) {
+                    java.lang.reflect.Method getOwnerM = null;
+                    java.lang.reflect.Method getScoreM = null;
                     for (Object sc : col) {
                         if (sc == null) continue;
-                        String label = String.valueOf(sc.getClass().getMethod("getOwner").invoke(sc));
-                        int val = ((Number) sc.getClass().getMethod("getScore").invoke(sc)).intValue();
-                        rows.add(new String[] { label, String.valueOf(val) });
+                        if (getOwnerM == null) {
+                            Class<?> scCls = sc.getClass();
+                            getOwnerM = scCls.getMethod("getOwner");
+                            getScoreM = scCls.getMethod("getScore");
+                        }
+                        String label = String.valueOf(getOwnerM.invoke(sc));
+                        int val = ((Number) getScoreM.invoke(sc)).intValue();
+                        rows.add(new ScoreRow(label, val));
                     }
                 }
             } catch (Throwable ignored) {
+                rows.clear();
             }
         }
-        rows.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
+        rows.sort((a, b) -> Integer.compare(b.value(), a.value()));
         int n = Math.min(12, rows.size());
         String[] labels = new String[n];
         String[] values = new String[n];
         for (int i = 0; i < n; i++) {
-            labels[i] = rows.get(i)[0];
-            values[i] = rows.get(i)[1];
+            ScoreRow row = rows.get(i);
+            labels[i] = row.label();
+            values[i] = String.valueOf(row.value());
         }
         memoScoreLabels = labels;
         memoScoreValues = values;
