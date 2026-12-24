@@ -1,6 +1,7 @@
 package com.astrenclient.shifter.mixin;
 
 import com.astrenclient.shifter.ShifterClient;
+import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameRenderer.class)
 public final class GameRendererFovMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true, require = 0)
-    private void astrenShifter$applySmoothZoom(CallbackInfoReturnable<Double> cir) {
+    private void astrenShifter$applySmoothZoom(Camera camera, float partialTick, boolean useFOVSetting, CallbackInfoReturnable<Double> cir) {
         ShifterClient client = ShifterClient.get();
         if (!client.isModuleEnabled("zoom")) return;
         Double base = cir.getReturnValue();

@@ -250,7 +250,7 @@ class TestFullscreenAndMacOSContracts(unittest.TestCase):
             self.assertFalse(info["supports_nvidium"])
 
         build_mac = (ROOT / "build_macos.sh").read_text(encoding="utf-8")
-        for token in ("xattr -cr", "codesign --force --deep --sign -", "hdiutil create", "shasum -a 256"):
+        for token in ("xattr -cr", "codesign --force --sign -", "codesign --verify --deep --strict", "hdiutil create", "shasum -a 256"):
             self.assertIn(token, build_mac)
 
     def test_spec_excludes_never_block_runtime_imports(self):

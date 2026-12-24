@@ -22,9 +22,10 @@ def find_javac(obs_root: Path) -> str:
     env_javac = shutil.which("javac")
     if env_javac:
         return env_javac
+    javac_name = "javac.exe" if sys.platform.startswith("win") else "javac"
     for base in (obs_root, Path("/usr/lib/jvm"), Path("/Library/Java/JavaVirtualMachines")):
         if base.is_dir():
-            found = sorted(base.rglob("bin/javac"), reverse=True)
+            found = sorted(base.rglob(f"bin/{javac_name}"), reverse=True)
             if found:
                 return str(found[0])
     raise SystemExit(
@@ -50,7 +51,12 @@ def main() -> int:
     args = parser.parse_args()
 
     repo = Path(__file__).resolve().parent.parent
-    obs_root = Path.home() / ".local/share/AstrenClient"
+    if sys.platform.startswith("win"):
+        obs_root = Path(os.environ.get("APPDATA", str(Path.home() / "AppData/Roaming"))) / "AstrenClient"
+    elif sys.platform == "darwin":
+        obs_root = Path.home() / "Library/Application Support/AstrenClient"
+    else:
+        obs_root = Path.home() / ".local/share/AstrenClient"
     mc_root = obs_root / "minecraft"
     vjar = mc_root / "versions" / args.mc_version / f"{args.mc_version}.jar"
     if not vjar.is_file():
@@ -96,7 +102,8 @@ def main() -> int:
             if p.name not in {"NeoForgeEntrypoint.java", "ForgeEntrypoint.java"}
         )
 
-        cmd = [javac, "-encoding", "UTF-8", "-cp", os.pathsep.join(jars), "-d", str(cls_dir), *sources]
+        release = "17" if args.mc_version.startswith("1.20") else "21"
+        cmd = [javac, "--release", release, "-encoding", "UTF-8", "-cp", os.pathsep.join(jars), "-d", str(cls_dir), *sources]
         res = subprocess.run(cmd, text=True)
         if res.returncode != 0:
             return res.returncode
@@ -109,7 +116,7 @@ def main() -> int:
                 if not rfile.is_file():
                     continue
                 rel = rfile.relative_to(res_root).as_posix()
-                if rel == "fabric.mod.json":
+                if rel in {"fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml"}:
                     content = rfile.read_text(encoding="utf-8").replace("${version}", "1.0.0")
                     zout.writestr(rel, content)
                 else:

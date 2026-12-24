@@ -861,7 +861,10 @@ public final class ShifterMenuScreen extends Screen {
         return false;
     }
 
-    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        return mouseScrolled(mouseX, mouseY, 0.0, delta);
+    }
+
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         this.lastMouseX = mouseX;
         this.lastMouseY = mouseY;

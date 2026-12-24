@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 """Cross-platform PyInstaller spec for Astren Client v1.0 (Windows .exe, macOS .app, Linux AppImage)."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -382,7 +383,7 @@ if is_mac:
         upx=False,
         console=False,
         disable_windowed_traceback=False,
-        target_arch=None,
+        target_arch=os.environ.get("ASTREN_TARGET_ARCH") or None,
         codesign_identity=None,
         entitlements_file=None,
         icon=icon_file,
@@ -407,7 +408,7 @@ if is_mac:
             "CFBundleDisplayName": "Astren Client",
             "CFBundleShortVersionString": "1.0.0",
             "CFBundleVersion": "1.0.0",
-            "CFBundleIconFile": "astren.icns",
+            **({"CFBundleIconFile": Path(icon_file).name} if icon_file else {}),
             "NSHighResolutionCapable": True,
             "NSSupportsAutomaticGraphicsSwitching": False,
             "NSAppSleepDisabled": True,

@@ -2,6 +2,7 @@ $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
 & cmd /c "build_rust_core.bat"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $Python = if (Test-Path ".\.venv\Scripts\python.exe") { ".\.venv\Scripts\python.exe" } else { "python" }
 
@@ -18,9 +19,11 @@ $ExePath = Join-Path $PSScriptRoot "dist\AstrenClient.exe"
 if ($env:ASTREN_SIGN_PFX -and (Test-Path $env:ASTREN_SIGN_PFX)) {
     Write-Host "Signing AstrenClient.exe with PFX certificate..." -ForegroundColor Green
     signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $env:ASTREN_SIGN_PFX /p $env:ASTREN_SIGN_PASS $ExePath
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } elseif ($env:ASTREN_SIGN_THUMBPRINT) {
     Write-Host "Signing AstrenClient.exe with certificate store thumbprint..." -ForegroundColor Green
     signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /sha1 $env:ASTREN_SIGN_THUMBPRINT $ExePath
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 $Hash = (Get-FileHash -Path $ExePath -Algorithm SHA256).Hash.ToLower()

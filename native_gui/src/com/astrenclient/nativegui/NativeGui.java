@@ -183,7 +183,7 @@ public final class NativeGui {
         boolean hover=hit(mouse,x,y,w,40);
         rect(x,y,w,40,hover?.19f:.13f,hover?.20f:.15f,hover?.28f:.21f,.96f);
         text(x+14,y+10,label,.73f,.96f,.96f,1f);
-        text(x+w-56,y+10,on?"ON":"OFF",.73f,on?.62f:.62f,on?.89f:.66f,on?1f:.72f);
+        text(x+w-56,y+10,on?"ON":"OFF",.73f,.62f,on?.89f:.66f,on?1f:.72f);
         if(hover&&pressed){ if(which==0)showFps=!showFps; else if(which==1)showClock=!showClock; else if(which==2)showCps=!showCps; else showKeys=!showKeys; save(); }
     }
     private static void keycap(float x, float y, String label, boolean down) throws Exception {
@@ -201,9 +201,9 @@ public final class NativeGui {
         }
         if(!menu)return;
         rect(0,0,width,height,.015f,.02f,.04f,.68f);
-        float w=Math.min(540,width-30), h=300, x=(width-w)/2, y=(height-h)/2;
+        float w=Math.min(540,width-30), h=316, x=(width-w)/2, y=(height-h)/2;
         rect(x,y,w,h,.055f,.065f,.095f,.98f); rect(x,y,w,4,.55f,.36f,1,1);
-        text(x+22,y+20,"OBSIDIAN",1f,.95f,.94f,1f); text(x+22,y+49,"NATIVE HUD",.68f,.63f,.65f,.75f);
+        text(x+22,y+20,"ASTREN",1f,.95f,.94f,1f); text(x+22,y+49,"NATIVE HUD",.68f,.63f,.65f,.75f);
         text(x+22,y+78,"Right Shift or Escape closes this menu",.62f,.67f,.69f,.77f);
         button(x+22,y+112,w-44,"FPS",showFps,mouse,pressed,0);
         button(x+22,y+160,w-44,"CLOCK",showClock,mouse,pressed,1);

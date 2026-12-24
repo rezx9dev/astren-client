@@ -186,7 +186,7 @@ public final class HudEditorScreen extends Screen {
         if (selected != null) {
             int baseW = HudOverlayRenderer.baseWidthFor(selected);
             HudRect sr = HudLayoutEngine.resolveRect(selected.x, selected.y, baseW, selected.defaultHeight, selected.scale, this.width, this.height);
-            info = String.format(Locale.ROOT, "%s  •  X:%d Y:%d  •  %.1fx  (Arrows: nudge • Scroll: scale • Ctrl+Z: undo • RMB: settings)", selected.name, sr.x, sr.y, selected.scale);
+            info = String.format(Locale.ROOT, "%s  •  X:%d Y:%d  •  %.1fx  (Arrows: nudge • Scroll: scale • Ctrl+Z: undo • L: tidy • RMB: settings)", selected.name, sr.x, sr.y, selected.scale);
         } else {
             info = "HUD EDITOR  •  Drag widgets to position  •  Scroll to scale  •  Right-Click for settings";
         }
@@ -226,6 +226,27 @@ public final class HudEditorScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_Z && CarbonUi.ctrlDown()) {
             if (undo()) return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_L) {
+            ShifterConfig cfg = ShifterClient.get().config();
+            pushUndoAll(cfg);
+            List<ShifterModule> enabledHud = new ArrayList<>();
+            List<HudRect> rects = new ArrayList<>();
+            for (ShifterModule hm : cfg.registry.all()) {
+                if (hm.enabled && hm.hasHudWidget) {
+                    enabledHud.add(hm);
+                    rects.add(HudLayoutEngine.resolveRect(hm.x, hm.y, HudOverlayRenderer.baseWidthFor(hm), hm.defaultHeight, hm.scale, this.width, this.height));
+                }
+            }
+            List<HudRect> tidied = HudLayoutEngine.resolveOverlaps(rects, this.width, this.height, 4);
+            for (int i = 0; i < Math.min(enabledHud.size(), tidied.size()); i++) {
+                ShifterModule hm = enabledHud.get(i);
+                HudRect tr = tidied.get(i);
+                hm.x = HudLayoutEngine.toNormalized(tr.x, this.width);
+                hm.y = HudLayoutEngine.toNormalized(tr.y, this.height);
+            }
+            ShifterClient.get().saveConfig();
+            return true;
         }
         if (selected != null) {
             int dx = 0, dy = 0;
@@ -432,7 +453,10 @@ public final class HudEditorScreen extends Screen {
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        return mouseScrolled(mouseX, mouseY, 0.0, delta);
+    }
+
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         this.lastMouseX = mouseX;
         this.lastMouseY = mouseY;
@@ -456,7 +480,7 @@ public final class HudEditorScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return false;
     }
 
     @Override

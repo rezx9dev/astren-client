@@ -5,9 +5,11 @@ set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
 set "OUT_BIN=%ROOT_DIR%bin\astren-core.exe"
 set "STAMP_FILE=%ROOT_DIR%bin\.rust_build_stamp"
 
-for /f "usebackq delims=" %%H in (`powershell -NoProfile -Command "$f=@(Get-Item '%ROOT_DIR%rust_core\Cargo.toml')+(Get-ChildItem '%ROOT_DIR%rust_core\src\*.rs' | Sort-Object Name); $h=($f | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash }) -join ''; [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($h))).Replace('-','').ToLower()"`) do set "SRC_HASH=%%H"
+set "SRC_HASH="
+for /f "usebackq delims=" %%H in (`powershell -NoProfile -Command "$r = $env:ROOT_DIR; $f=@(Get-Item -LiteralPath (Join-Path $r 'rust_core\Cargo.toml'))+(Get-ChildItem -LiteralPath (Join-Path $r 'rust_core\src') -Filter '*.rs' | Sort-Object Name); $h=($f | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) -join ''; [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($h))).Replace('-','').ToLower()"`) do set "SRC_HASH=%%H"
 
-if exist "%OUT_BIN%" if exist "%STAMP_FILE%" if not "%ASTREN_CLEAN_BUILD%"=="1" (
+if not "%SRC_HASH%"=="" if exist "%OUT_BIN%" if exist "%STAMP_FILE%" if not "%ASTREN_CLEAN_BUILD%"=="1" (
+    set "OLD_HASH="
     set /p OLD_HASH=<"%STAMP_FILE%"
     if /I "%OLD_HASH%"=="%SRC_HASH%" (
         echo [Astren Rust] Native astren-core.exe is up-to-date (cached).

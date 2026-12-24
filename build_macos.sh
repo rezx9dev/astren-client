@@ -63,19 +63,21 @@ else
   echo "[Astren macOS Build] Python dependencies up-to-date (cached)."
 fi
 
-# 3. Generate macOS .icns icon from PNG if missing
-if [[ ! -f "ui/icons/astren.icns" && -f "ui/icons/astren-256.png" ]] && command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1; then
+# 3. Generate macOS .icns icon from PNG if missing (strict Apple .iconset filenames)
+SRC_ICON="assets/astren/astren-512.png"
+if [[ ! -f "$SRC_ICON" ]]; then
+  SRC_ICON="ui/icons/astren-256.png"
+fi
+if [[ ! -f "ui/icons/astren.icns" && -f "$SRC_ICON" ]] && command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1; then
   echo "[Astren macOS Build] Generating ui/icons/astren.icns..."
   ICONSET_DIR="build/astren.iconset"
   rm -rf "$ICONSET_DIR"
   mkdir -p "$ICONSET_DIR"
-  for sz in 16 32 64 128 256; do
-    sips -z "$sz" "$sz" ui/icons/astren-256.png --out "${ICONSET_DIR}/icon_${sz}x${sz}.png" >/dev/null
+  for sz in 16 32 128 256 512; do
+    sips -z "$sz" "$sz" "$SRC_ICON" --out "${ICONSET_DIR}/icon_${sz}x${sz}.png" >/dev/null
+    sz2=$((sz * 2))
+    sips -z "$sz2" "$sz2" "$SRC_ICON" --out "${ICONSET_DIR}/icon_${sz}x${sz}@2x.png" >/dev/null
   done
-  sips -z 32 32 ui/icons/astren-256.png --out "${ICONSET_DIR}/icon_16x16@2x.png" >/dev/null
-  sips -z 64 64 ui/icons/astren-256.png --out "${ICONSET_DIR}/icon_32x32@2x.png" >/dev/null
-  sips -z 256 256 ui/icons/astren-256.png --out "${ICONSET_DIR}/icon_128x128@2x.png" >/dev/null
-  sips -z 512 512 ui/icons/astren-256.png --out "${ICONSET_DIR}/icon_256x256@2x.png" >/dev/null
   iconutil -c icns "$ICONSET_DIR" -o ui/icons/astren.icns
   rm -rf "$ICONSET_DIR"
 fi
@@ -101,6 +103,11 @@ python dev.py test
 # 6. Build AstrenClient.app via PyInstaller
 echo "[Astren macOS Build] Packaging ${APP_NAME}..."
 rm -rf "dist/${APP_NAME}" "dist/AstrenClient"
+if [[ "$UNIVERSAL" -eq 1 ]]; then
+  export ASTREN_TARGET_ARCH="universal2"
+else
+  unset ASTREN_TARGET_ARCH || true
+fi
 PYTHONOPTIMIZE=2 python -m PyInstaller --noconfirm --workpath build/pyi_macos AstrenClient.spec
 
 if [[ ! -d "dist/${APP_NAME}" ]]; then
@@ -108,12 +115,19 @@ if [[ ! -d "dist/${APP_NAME}" ]]; then
   exit 1
 fi
 
-# 7. Ad-hoc sign .app bundle (required on Apple Silicon macOS)
+# 7. Ad-hoc sign .app bundle inside-out (required on Apple Silicon macOS for --strict)
 echo "[Astren macOS Build] Ad-hoc signing ${APP_NAME}..."
 xattr -cr "dist/${APP_NAME}" 2>/dev/null || true
 find "dist/${APP_NAME}" -name "astren-core" -type f -exec chmod +x {} + 2>/dev/null || true
-codesign --force --deep --sign - "dist/${APP_NAME}"
-codesign --verify --deep --strict "dist/${APP_NAME}" || true
+find "dist/${APP_NAME}" -type f \( -name "*.so" -o -name "*.dylib" -o -name "astren-core" \) -print0 | while IFS= read -r -d '' bin; do
+  codesign --force --sign - "$bin" 2>/dev/null || true
+done
+find "dist/${APP_NAME}/Contents/Frameworks" -maxdepth 2 -type d -name "*.framework" -print0 2>/dev/null | while IFS= read -r -d '' fw; do
+  codesign --force --sign - "$fw" 2>/dev/null || true
+done
+codesign --force --sign - "dist/${APP_NAME}/Contents/MacOS/AstrenClient"
+codesign --force --sign - "dist/${APP_NAME}"
+codesign --verify --deep --strict "dist/${APP_NAME}" 
 
 # 8. Build drag-to-Applications DMG
 echo "[Astren macOS Build] Creating ${DMG_NAME}..."

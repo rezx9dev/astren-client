@@ -216,11 +216,13 @@ jobs:
         shell: pwsh
         run: |
           .\build_exe.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $Makensis = Get-Command makensis -ErrorAction SilentlyContinue
           if (-not $Makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
             $Makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
           } elseif (-not $Makensis) {
             choco install nsis -y
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $Makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
           } else {
             $Makensis = $Makensis.Source

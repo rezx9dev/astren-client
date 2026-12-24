@@ -230,6 +230,27 @@ public final class HudEditorScreen extends Screen {
         if (keyCode == InputConstants.KEY_Z && CarbonUi.ctrlDown()) {
             if (undo()) return true;
         }
+        if (keyCode == InputConstants.KEY_L) {
+            ShifterConfig cfg = ShifterClient.get().config();
+            pushUndoAll(cfg);
+            List<ShifterModule> enabledHud = new ArrayList<>();
+            List<HudRect> rects = new ArrayList<>();
+            for (ShifterModule hm : cfg.registry.all()) {
+                if (hm.enabled && hm.hasHudWidget) {
+                    enabledHud.add(hm);
+                    rects.add(HudLayoutEngine.resolveRect(hm.x, hm.y, HudOverlayRenderer.baseWidthFor(hm), hm.defaultHeight, hm.scale, this.width, this.height));
+                }
+            }
+            List<HudRect> tidied = HudLayoutEngine.resolveOverlaps(rects, this.width, this.height, 4);
+            for (int i = 0; i < Math.min(enabledHud.size(), tidied.size()); i++) {
+                ShifterModule hm = enabledHud.get(i);
+                HudRect tr = tidied.get(i);
+                hm.x = HudLayoutEngine.toNormalized(tr.x, this.width);
+                hm.y = HudLayoutEngine.toNormalized(tr.y, this.height);
+            }
+            ShifterClient.get().saveConfig();
+            return true;
+        }
         if (selected != null) {
             int dx = 0, dy = 0;
             if (keyCode == InputConstants.KEY_LEFT) dx = -1;
@@ -246,26 +267,6 @@ public final class HudEditorScreen extends Screen {
                 pushUndo(selected);
                 selected.scale = HudLayoutEngine.clampScale(Math.round((selected.scale - 0.10f) * 20.0f) / 20.0f);
                 scaleBadgeModule = selected; scaleBadgeNanos = System.nanoTime();
-                ShifterClient.get().saveConfig();
-                return true;
-            } else if (keyCode == InputConstants.KEY_L) {
-                ShifterConfig cfg = ShifterClient.get().config();
-                pushUndoAll(cfg);
-                List<ShifterModule> enabledHud = new ArrayList<>();
-                List<HudRect> rects = new ArrayList<>();
-                for (ShifterModule hm : cfg.registry.all()) {
-                    if (hm.enabled && hm.hasHudOverlay) {
-                        enabledHud.add(hm);
-                        rects.add(HudLayoutEngine.resolveRect(hm.x, hm.y, HudOverlayRenderer.baseWidthFor(hm), hm.defaultHeight, hm.scale, this.width, this.height));
-                    }
-                }
-                List<HudRect> tidied = HudLayoutEngine.resolveOverlaps(rects, this.width, this.height, 4);
-                for (int i = 0; i < Math.min(enabledHud.size(), tidied.size()); i++) {
-                    ShifterModule hm = enabledHud.get(i);
-                    HudRect tr = tidied.get(i);
-                    hm.x = HudLayoutEngine.toNormalized(tr.x, this.width);
-                    hm.y = HudLayoutEngine.toNormalized(tr.y, this.height);
-                }
                 ShifterClient.get().saveConfig();
                 return true;
             } else if (keyCode == InputConstants.KEY_R) {

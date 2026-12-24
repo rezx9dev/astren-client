@@ -1626,12 +1626,20 @@ def run_smoke_test() -> int:
             except Exception:
                 pass
         report["ok"] = True
-        print(json.dumps(report, ensure_ascii=False), flush=True)
+        if sys.stdout is not None:
+            print(json.dumps(report, ensure_ascii=False), flush=True)
         return 0
     except Exception as exc:
         report["error"] = f"{type(exc).__name__}: {exc}"
         report["traceback"] = traceback.format_exc()
-        print(json.dumps(report, ensure_ascii=False), file=sys.stderr, flush=True)
+        try:
+            _boot_log = get_app_dir() / "launcher-boot.log"
+            _boot_log.parent.mkdir(parents=True, exist_ok=True)
+            _boot_log.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+        if sys.stderr is not None:
+            print(json.dumps(report, ensure_ascii=False), file=sys.stderr, flush=True)
         return 1
 
 
